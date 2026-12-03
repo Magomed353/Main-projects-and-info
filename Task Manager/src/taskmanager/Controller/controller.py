@@ -21,36 +21,17 @@ async def authorization(jwt_token):
 
 @app.get("/get_tasks")
 async def get_tasks(login ,auth_status = Depends(authorization)):
-    result = await TaskService.get_tasks(login)
-    if result == []:
-        return JSONResponse(
-            status_code=status.HTTP_200_OK,
-            content={"status": True,
-                    "data": [], 
-                    "message": "Задачи отсутствуют",
-                    }
-            )
-    if not result:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"status": False, "message": "Логин не существует"}
-            )
-
-    
-    return JSONResponse(
-        status_code=status.HTTP_200_OK,
-        content={"status": True,
-                 "data": result
-                 }
-        )
+    return TaskService.get_tasks(login)
 
 @app.post("/create_tasks")
 async def create_task(task: TaskSchema , login, auth_status = Depends(authorization)):
     return await TaskService.create_task(task, login)
 
-# реализовал функцию в бд для получения всех значений в базе данных,
-# перебросил её через TaskService и связал с get_tasks
-# осталось определить исключение
-# также исключение надо прописать для всех моментов отказа в доступе или 
-# появлении ошибки, но этот момент нужно изучить, что правильней использовать
-# JSONResponse или HTTPException
+@app.post("/change_description")
+async def change_description(description):
+    return await TaskService.change_description(description)
+
+
+гет таск и криэйт такс созданны, писал изминение описания, но надо подумать над
+проверкой доступа к задачам. Надо что бы в depends попал логин, вытащить 
+логин из jwt и сравнить их, для подтверждения доступа к данным

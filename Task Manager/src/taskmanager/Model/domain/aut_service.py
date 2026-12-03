@@ -49,7 +49,7 @@ class auth_service():
                 )
 
     @staticmethod
-    async def authorization(jwt_token):
+    async def authorization(login, jwt_token):
         if not await JwtTools.is_token(jwt_token):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

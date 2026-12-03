@@ -72,6 +72,11 @@ class DbService:
                 return []
             return result.scalars().all()
 
+
+    @staticmethod
+    async def change_description(description):
+        async with AsyncSession as conn:
+            statement = 
 # сделал в db функцию получения всех задач пользователя, объявил endpoint
 # и чуть подаравил функцию в task service
 
@@ -80,7 +85,3 @@ class DbService:
         async with engine.begin() as conn:
             pass
 
-    @staticmethod
-    async def patch_task(user):
-        async with engine.begin() as conn:
-            pass
