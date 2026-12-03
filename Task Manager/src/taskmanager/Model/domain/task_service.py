@@ -1,17 +1,16 @@
+from ..database.database import DbService
+from datetime import  datetime
 
-class Task():
-    def __init__(self, description, title):
-        self.description = description
-        self.title = title
+class TaskService():
 
-    def get_tasks(self):
+    async def get_tasks(login):
+        return await DbService.get_tasks_db(login)
+
+    async def create_task(task, login):
+        return await DbService.create_task(task, login)
+
+    async def change_description(description):
         pass
 
-    def create_task(self, description, title):
-        pass
-
-    def change_description(self, description):
-        pass
-
-    def change_title(self, title):
+    async def change_title(title):
         pass

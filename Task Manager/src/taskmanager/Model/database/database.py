@@ -8,34 +8,79 @@ import asyncio
 engine = create_async_engine(url=setting.DATABASE_URL, echo=True)#, pool_size=5, max_overflow=1
 Session = sessionmaker(engine)
 
+class DbService:
+    @staticmethod
+    async def drop_tables():
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
 
-async def drop_tables():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
+    @staticmethod
+    async def create_tables():
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
 
-async def create_tables():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+    @staticmethod
+    async def create_user(user):
+        async with engine.begin() as conn:
+            await conn.execute(insert(User).values(login=user.login, password=user.password_hash))
 
-async def create_user(user):
-    async with engine.begin() as conn:
-        await conn.execute(insert(User).values(login=user.login, password=user.password_hash))
+    @staticmethod
+    async def create_task(task, login):
+        async with engine.begin() as conn:
+            await conn.execute(insert(Task).values(
+                title=task.title,
+                description=task.description,
+                user_id=await DbService.get_user_id(login),
+                start_time=task.start_time,
+                end_time=task.end_time
+                ))
 
-async def get_hash_db(login):
-    async with AsyncSession(engine) as conn:
-        statement = select(User.password).filter_by(login=login)
-        result = await conn.execute(statement)
-        return result.scalar_one_or_none()
+    @staticmethod
+    async def get_user_id(login):
+        async with AsyncSession(engine) as conn:
+            statement = select(User.id).filter_by(login=login)
+            result = await conn.execute(statement)
+            return result.scalar_one_or_none()
+        
+    @staticmethod
+    async def get_hash_db(login):
+        async with AsyncSession(engine) as conn:
+            statement = select(User.password).filter_by(login=login)
+            result = await conn.execute(statement)
+            return result.scalar_one_or_none()
 
-async def get_login_db(login):
-    async with AsyncSession(engine) as conn:
-        statement = select(User.login).filter_by(login=login)
-        result = await conn.execute(statement)
-        return result.scalar_one_or_none()
+    @staticmethod
+    async def get_login_db(login):
+        async with AsyncSession(engine) as conn:
+            statement = select(User.login).filter_by(login=login)
+            result = await conn.execute(statement)
+            return result.scalar_one_or_none()
+        
+    @staticmethod
+    async def get_tasks_db(login):
+        async with AsyncSession(engine) as conn:
+            statement = select(User.id).filter_by(login=login)
+            result = await conn.execute(statement)
+            user_id = result.scalar_one_or_none()
+            if user_id == None:
+                return False
+            
+            statement = select(Task).filter_by(user_id=user_id)
+            result = await conn.execute(statement)
+            result = result.scalars().all()
+            if len(result) == 0:
+                return []
+            return result.scalars().all()
 
-async def delete_task(user):
-    async with engine.begin() as conn:
-        pass
-async def patch_task(user):
-    async with engine.begin() as conn:
-        pass
+# сделал в db функцию получения всех задач пользователя, объявил endpoint
+# и чуть подаравил функцию в task service
+
+    @staticmethod
+    async def delete_task(user):
+        async with engine.begin() as conn:
+            pass
+
+    @staticmethod
+    async def patch_task(user):
+        async with engine.begin() as conn:
+            pass

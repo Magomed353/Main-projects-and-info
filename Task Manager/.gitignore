@@ -30,3 +30,4 @@ build/
 
 # JWT key
 .certs/
+certs/private.pem

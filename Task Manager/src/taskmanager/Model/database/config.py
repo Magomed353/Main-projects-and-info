@@ -11,6 +11,6 @@ class Setting(BaseSettings):
     def DATABASE_URL(self):
         return f"postgresql+asyncpg://{self.DB_NAME}:{self.DB_PASS}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
 
-    model_config = SettingsConfigDict(env_file="C:\\Users\\admin\\Desktop\\Учёба\\Task Manager\\.env")
-
+    # model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file="C:\\Users\\admin\\Desktop\\Учёба\\task-manager\\Main-projects-and-info\\Task Manager\\.env")
 setting = Setting()
