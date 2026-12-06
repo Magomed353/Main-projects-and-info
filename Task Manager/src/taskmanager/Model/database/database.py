@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import  Session, sessionmaker
-from sqlalchemy import URL, create_engine, text, insert, select
+from sqlalchemy import URL, create_engine, text, insert, select, update
 from .config import setting
 from .model import Base , User, Task
 import asyncio 
@@ -9,6 +9,7 @@ engine = create_async_engine(url=setting.DATABASE_URL, echo=True)#, pool_size=5,
 Session = sessionmaker(engine)
 
 class DbService:
+    
     @staticmethod
     async def drop_tables():
         async with engine.begin() as conn:
@@ -43,21 +44,21 @@ class DbService:
             return result.scalar_one_or_none()
         
     @staticmethod
-    async def get_hash_db(login):
+    async def get_hash(login):
         async with AsyncSession(engine) as conn:
             statement = select(User.password).filter_by(login=login)
             result = await conn.execute(statement)
             return result.scalar_one_or_none()
 
     @staticmethod
-    async def get_login_db(login):
+    async def get_login(login):
         async with AsyncSession(engine) as conn:
             statement = select(User.login).filter_by(login=login)
             result = await conn.execute(statement)
             return result.scalar_one_or_none()
         
     @staticmethod
-    async def get_tasks_db(login):
+    async def get_tasks(login):
         async with AsyncSession(engine) as conn:
             statement = select(User.id).filter_by(login=login)
             result = await conn.execute(statement)
@@ -70,18 +71,29 @@ class DbService:
             result = result.scalars().all()
             if len(result) == 0:
                 return []
-            return result.scalars().all()
-
+            return result
 
     @staticmethod
-    async def change_description(description):
-        async with AsyncSession as conn:
-            statement = 
-# сделал в db функцию получения всех задач пользователя, объявил endpoint
-# и чуть подаравил функцию в task service
+    async def get_task(task_id):
+        async with AsyncSession(engine) as conn:
+            statement = select(Task).filter_by(id=int(task_id))
+            result = await conn.execute(statement)
+            return result.scalar_one_or_none()
+
+    @staticmethod
+    async def change_description(task_id, new_description):
+        async with engine.begin() as conn:
+
+            if await DbService.get_task(task_id) == None:
+                return None
+            else:
+                statement = (update(Task)
+                            .where(Task.id == int(task_id))
+                            .values(description = new_description))
+                await conn.execute(statement)
+            return True
 
     @staticmethod
     async def delete_task(user):
         async with engine.begin() as conn:
             pass
-

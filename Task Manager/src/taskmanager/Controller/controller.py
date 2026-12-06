@@ -19,19 +19,24 @@ async def authentification(data: UserSchema):
 async def authorization(jwt_token):
     return await auth_service.authorization(jwt_token)
 
+@app.post("/change_description")
+async def change_description(task_id, description,  auth_status = Depends(authorization)):
+    return await TaskService.change_description(task_id, description)
+
 @app.get("/get_tasks")
 async def get_tasks(login ,auth_status = Depends(authorization)):
-    return TaskService.get_tasks(login)
+    return await TaskService.get_tasks(login)
+
+@app.get("/get_task")
+async def get_task(task_id, login ,auth_status = Depends(authorization)):
+    return await TaskService.get_task(task_id, login)
 
 @app.post("/create_tasks")
 async def create_task(task: TaskSchema , login, auth_status = Depends(authorization)):
     return await TaskService.create_task(task, login)
 
-@app.post("/change_description")
-async def change_description(description):
-    return await TaskService.change_description(description)
 
 
-гет таск и криэйт такс созданны, писал изминение описания, но надо подумать над
-проверкой доступа к задачам. Надо что бы в depends попал логин, вытащить 
-логин из jwt и сравнить их, для подтверждения доступа к данным
+
+реализовал получение одной задачи, изминение описания, починил получение всех
+задач. Вопрос с авторизацией не решён.

@@ -15,7 +15,7 @@ class auth_service():
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={"status": False, "message":"Логин уже существует"}
             )
-        password_hash = auth_service.hash_password(password)
+        password_hash = await auth_service.hash_password(password)
         new_user = UserSchema(login=login, password_hash=password_hash)
         await UserService.add_user(new_user)
 
@@ -49,7 +49,7 @@ class auth_service():
                 )
 
     @staticmethod
-    async def authorization(login, jwt_token):
+    async def authorization(jwt_token):
         if not await JwtTools.is_token(jwt_token):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

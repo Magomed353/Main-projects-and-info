@@ -7,8 +7,8 @@ class UserService():
 
     @staticmethod
     async def get_password_hash_us(login):
-        return await DbService.get_hash_db(login)
+        return await DbService.get_hash(login)
 
     @staticmethod
     async def get_login_us(login):
-        return await DbService.get_login_db(login)
+        return await DbService.get_login(login)
