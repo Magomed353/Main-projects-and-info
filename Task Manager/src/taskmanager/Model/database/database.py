@@ -94,6 +94,63 @@ class DbService:
             return True
 
     @staticmethod
-    async def delete_task(user):
+    async def change_title(task_id, new_title):
+
+        if await DbService.get_task(task_id) == None:
+            return None 
         async with engine.begin() as conn:
-            pass
+            statement = (update(Task)
+                        .where(Task.id == int(task_id))
+                        .values(title = new_title))
+            await conn.execute(statement)
+        return True
+
+    @staticmethod
+    async def change_start_time(task_id, new_start_time):
+        if await DbService.validate_new_start_time(new_start_time, task_id) == False:
+            return False
+        async with engine.begin() as conn:
+            statement = (select(Task).where(Task.id == int(task_id)))
+            result = await conn.execute(statement)
+            if result.scalar_one_or_none() == None:
+                return False
+            else:
+                statement = (update(Task)
+                            .where(Task.id == int(task_id))
+                            .values(start_time = new_start_time))
+                await conn.execute(statement)
+            return True
+
+    @staticmethod
+    async def change_end_time(task_id, new_end_time):
+        async with engine.begin() as conn:
+            statement = (select(Task).where(Task.id == int(task_id)))
+            result = await conn.execute(statement)
+            if result.scalar_one_or_none() == None:
+                return False
+            else:
+                statement = (update(Task)
+                            .where(Task.id == int(task_id))
+                            .values(end_time = new_end_time))
+                await conn.execute(statement)
+            return True
+
+    @staticmethod
+    async def validate_new_start_time(new_start_time, task_id):
+        async with AsyncSession as conn:
+            statement = select(Task.end_time).where(id==int(task_id))
+            result = conn.execute(statement)
+            result = result.scalar_one_or_none()
+            if  result == None:
+                return None
+            if new_start_time >= result:
+                return False
+
+            return True
+
+
+
+написал изминение конечного времени и изменил функцию изминения стартового времени
+добавил функцию validate_new_start_time, она проверяет не пытаемся ли мы назначить
+стартовое время которое больше конечного. Функцию надо допилить
+ 

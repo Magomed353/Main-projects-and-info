@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from  ..Model.domain.aut_service import auth_service
 from  ..Model.domain.task_service import TaskService
 from ..Model.domain.model import UserSchema, TaskSchema
-from pydantic import BaseModel
+from pydantic import BaseModel, FutureDatetime
 
 app = FastAPI()
 
@@ -16,12 +16,24 @@ async def authentification(data: UserSchema):
     return await auth_service.authentification(data)
 
 @app.post("/authorization")
-async def authorization(jwt_token):
-    return await auth_service.authorization(jwt_token)
+async def authorization(jwt_token, login):
+    return await auth_service.authorization(jwt_token, login)
 
-@app.post("/change_description")
-async def change_description(task_id, description,  auth_status = Depends(authorization)):
+@app.patch("/change_description")
+async def change_description(task_id, description, login,   auth_status = Depends(authorization)):
     return await TaskService.change_description(task_id, description)
+
+@app.patch("/change_title")
+async def change_title(task_id, title, login, autu_status = Depends(authorization)):
+    return await TaskService.change_title(task_id, title)
+
+@app.patch("/change_start_time")
+async def change_start_time(start_time : FutureDatetime, task_id, login, auth_status = Depends(authorization)):
+    return await TaskService.change_start_time(task_id, start_time)
+
+@app.patch("/change_end_time")
+async def change_end_time(end_time : FutureDatetime, task_id, login, auth_status = Depends(authorization)):
+    return await TaskService.change_end_time(task_id, end_time)
 
 @app.get("/get_tasks")
 async def get_tasks(login ,auth_status = Depends(authorization)):
@@ -32,11 +44,10 @@ async def get_task(task_id, login ,auth_status = Depends(authorization)):
     return await TaskService.get_task(task_id, login)
 
 @app.post("/create_tasks")
-async def create_task(task: TaskSchema , login, auth_status = Depends(authorization)):
+async def create_task(task: TaskSchema, login, auth_status = Depends(authorization)):
     return await TaskService.create_task(task, login)
 
-
-
-
-реализовал получение одной задачи, изминение описания, починил получение всех
-задач. Вопрос с авторизацией не решён.
+# починил авторизацию, теперь она сопостовляет логин который пользователь получает при
+# аутентификации. Реализовал изменение названия, и начал делать функцию по изменению 
+# времени в задаче. Также оказалось что для ВСЕХ вводимых данных можно описывать 
+# модели данных через pydantic 

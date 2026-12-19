@@ -41,7 +41,7 @@ class JwtTools:
             decoded = encoded = jwt.decode(token, public_key, algorithms=[algorithm])
         except (jwt.InvalidTokenError, jwt.InvalidKeyError):
             return False
-        return True
+        return decoded
     
     @staticmethod
     async def is_token(jwt_token):

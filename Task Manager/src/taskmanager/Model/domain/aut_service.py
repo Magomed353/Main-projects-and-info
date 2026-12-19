@@ -49,17 +49,24 @@ class auth_service():
                 )
 
     @staticmethod
-    async def authorization(jwt_token):
+    async def authorization(jwt_token, login):
+
+        payload = await JwtTools.decode_jwt(jwt_token)
+        if payload.get("sub") != login:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail={"status": False, "message": "Подпись не соответствует логину"}
+                )
+        if not payload:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail={"status": False, "message": "Подпись не действительна"} 
+                )
         if not await JwtTools.is_token(jwt_token):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail={"status": False, "message": "Неверный тип jwt токена"}
             )
-        if not await JwtTools.decode_jwt(jwt_token):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail={"status": True, "message": "Подпись не действительна"} 
-                )
         else:
             return JSONResponse(
                 status_code=status.HTTP_200_OK,
